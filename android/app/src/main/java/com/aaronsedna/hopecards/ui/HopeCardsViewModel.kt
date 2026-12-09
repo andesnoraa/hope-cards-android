@@ -216,6 +216,10 @@ class HopeCardsViewModel(application: Application) : AndroidViewModel(applicatio
         ads.completeQuiz(activity, billing.state.value.isAdFree, isCurrentQuiz, continueNavigation)
     }
 
+    fun completedDailyHope(activity: Activity, canPresentAfterExit: () -> Boolean, continueNavigation: () -> Unit) {
+        ads.completeDailyHope(activity, billing.state.value.isAdFree, canPresentAfterExit, continueNavigation)
+    }
+
     fun completedShare(activity: Activity) {
         ads.completeShare(activity, billing.state.value.isAdFree)
     }

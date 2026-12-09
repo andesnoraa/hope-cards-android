@@ -373,5 +373,79 @@
     "footerInk": "#FFF8E9",
     "citationY": 745,
     "family": "night"
+  },
+  "generated-hope-wildflower": {
+    "centerX": 520,
+    "centerY": 440,
+    "height": 560,
+    "width": 820,
+    "ink": "#FFF8E9",
+    "footerInk": "#FFF8E9",
+    "shadow": true,
+    "family": "wildflower"
+  },
+  "generated-peace-still-lake": {
+    "centerX": 540,
+    "centerY": 510,
+    "height": 560,
+    "width": 840,
+    "ink": "#263A36",
+    "footerInk": "#263A36",
+    "citationInk": "#263A36",
+    "family": "lake"
+  },
+  "generated-strength-evergreen": {
+    "centerX": 570,
+    "centerY": 405,
+    "height": 560,
+    "width": 800,
+    "ink": "#FFF8E9",
+    "footerInk": "#FFF8E9",
+    "shadow": true,
+    "family": "forest"
+  },
+  "generated-guidance-forest-bridge": {
+    "centerX": 540,
+    "centerY": 350,
+    "height": 540,
+    "width": 820,
+    "ink": "#FFF8E9",
+    "footerInk": "#FFF8E9",
+    "shadow": true,
+    "citationY": 775,
+    "family": "forest"
+  },
+  "generated-guidance-meadow-trail": {
+    "centerX": 540,
+    "centerY": 405,
+    "height": 560,
+    "width": 820,
+    "ink": "#374133",
+    "footerInk": "#FFF8E9",
+    "citationInk": "#FFF8E9",
+    "citationY": 850,
+    "family": "meadow"
+  },
+  "generated-winter-grove": {
+    "centerX": 540,
+    "centerY": 400,
+    "height": 560,
+    "width": 820,
+    "ink": "#283849",
+    "footerInk": "#283849",
+    "citationInk": "#283849",
+    "citationY": 850,
+    "family": "winter"
+  },
+  "generated-shelter-canyon": {
+    "centerX": 540,
+    "centerY": 400,
+    "height": 560,
+    "width": 820,
+    "ink": "#493634",
+    "footerInk": "#FFF8E9",
+    "shadow": true,
+    "citationY": 850,
+    "family": "canyon"
   }
 }

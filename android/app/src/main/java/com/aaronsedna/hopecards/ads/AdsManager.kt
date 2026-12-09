@@ -138,6 +138,9 @@ class AdsManager(
     fun onDestinationChanged(destination: Destination) {
         // A content break queued before Daily Hope must never resume as a delayed ad.
         if (!AdPlacementPolicy.allowsInterstitial(destination)) presentationGeneration += 1
+        // Keep one interstitial warm while the user moves through screens with natural exits.
+        // loadInterstitial is idempotent while an ad is cached or a request is already active.
+        if (_ready.value && adsEnabled) loadInterstitial()
     }
 
     fun recordCompletedCard(activity: Activity, isAdFree: Boolean) {
@@ -171,6 +174,51 @@ class AdsManager(
         continueNavigation: () -> Unit,
     ) = completeActivity(activity, isAdFree, isCurrentQuiz, continueNavigation) {
         repository.recordCompletedQuiz(System.currentTimeMillis())
+    }
+
+    fun completeDailyHope(
+        activity: Activity,
+        isAdFree: Boolean,
+        canPresentAfterExit: () -> Boolean,
+        continueNavigation: () -> Unit,
+    ) {
+        if (isAdFree || closed || currentDestination() != Destination.DAILY) {
+            continueNavigation()
+            return
+        }
+        val requestGeneration = ++presentationGeneration
+        val cachedAd = interstitial
+        val readyAtStart = _ready.value && cachedAd != null &&
+            SystemClock.elapsedRealtime() - interstitialLoadedAt < INTERSTITIAL_EXPIRATION_MS
+        val transitionScope = (activity as? LifecycleOwner)?.lifecycleScope ?: scope
+        transitionScope.launch {
+            var navigationContinued = false
+            fun continueOnce() {
+                if (!navigationContinued) {
+                    navigationContinued = true
+                    continueNavigation()
+                }
+            }
+            try {
+                val eligible = repository.recordCompletedDailyHope(System.currentTimeMillis())
+                // Daily Hope must be off screen before the full-screen ad can be presented.
+                continueOnce()
+                if (
+                    eligible && readyAtStart && requestGeneration == presentationGeneration &&
+                    interstitial === cachedAd && isForeground && activity.hasWindowFocus() &&
+                    canPresentAfterExit()
+                ) {
+                    awaitFullScreenContent { onFinished -> showInterstitial(activity, onFinished) }
+                }
+            } catch (error: CancellationException) {
+                throw error
+            } catch (error: Exception) {
+                Log.w(TAG, "Could not record completed Daily Hope", error)
+                continueOnce()
+            } finally {
+                if (_ready.value) loadInterstitial()
+            }
+        }
     }
 
     fun completeShare(activity: Activity, isAdFree: Boolean) {
