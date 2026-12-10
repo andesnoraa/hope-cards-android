@@ -128,7 +128,7 @@ private data class DrawerEntry(
 )
 
 private const val SHARE_ATTRIBUTION = "Shared from Hope Cards ❤️"
-private const val DAILY_HOPE_MIN_READ_TIME_MS = 30_000L
+private const val DAILY_HOPE_MIN_READ_TIME_MS = 10_000L
 private const val PLAY_STORE_URL =
     "https://play.google.com/store/apps/details?id=com.aaronsedna.hopecards"
 
@@ -375,7 +375,6 @@ fun HopeCardsApp(
     }
     LaunchedEffect(state.initialized, billing.loading, adsSuppressed) {
         if (state.initialized && !billing.loading) {
-            delay(500)
             viewModel.initializeAds(activity, adsSuppressed)
         }
     }

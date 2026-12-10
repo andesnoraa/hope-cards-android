@@ -140,7 +140,12 @@ class AdsManager(
         if (!AdPlacementPolicy.allowsInterstitial(destination)) presentationGeneration += 1
         // Keep one interstitial warm while the user moves through screens with natural exits.
         // loadInterstitial is idempotent while an ad is cached or a request is already active.
-        if (_ready.value && adsEnabled) loadInterstitial()
+        if (_ready.value && adsEnabled) {
+            Log.d(TAG, "Preparing interstitial at destination=$destination")
+            loadInterstitial()
+        } else {
+            Log.d(TAG, "Interstitial preload pending: adsReady=${_ready.value}, adsEnabled=$adsEnabled")
+        }
     }
 
     fun recordCompletedCard(activity: Activity, isAdFree: Boolean) {
@@ -183,6 +188,7 @@ class AdsManager(
         continueNavigation: () -> Unit,
     ) {
         if (isAdFree || closed || currentDestination() != Destination.DAILY) {
+            Log.d(TAG, "Daily Hope interstitial skipped: ad-free, closed, or not on Daily Hope")
             continueNavigation()
             return
         }
@@ -201,6 +207,10 @@ class AdsManager(
             }
             try {
                 val eligible = repository.recordCompletedDailyHope(System.currentTimeMillis())
+                Log.d(
+                    TAG,
+                    "Daily Hope completion: eligible=$eligible, cachedAdReady=$readyAtStart",
+                )
                 // Daily Hope must be off screen before the full-screen ad can be presented.
                 continueOnce()
                 if (
@@ -209,6 +219,8 @@ class AdsManager(
                     canPresentAfterExit()
                 ) {
                     awaitFullScreenContent { onFinished -> showInterstitial(activity, onFinished) }
+                } else if (eligible && readyAtStart) {
+                    Log.d(TAG, "Daily Hope interstitial skipped: screen or activity state changed")
                 }
             } catch (error: CancellationException) {
                 throw error
@@ -229,11 +241,15 @@ class AdsManager(
         val readyAtStart = _ready.value && cachedAd != null &&
             SystemClock.elapsedRealtime() - interstitialLoadedAt < INTERSTITIAL_EXPIRATION_MS
         scope.launch {
-            if (repository.recordCompletedShare(System.currentTimeMillis()) && readyAtStart &&
+            val eligible = repository.recordCompletedShare(System.currentTimeMillis())
+            Log.d(TAG, "Share completion: eligible=$eligible, cachedAdReady=$readyAtStart")
+            if (eligible && readyAtStart &&
                 requestGeneration == presentationGeneration && interstitial === cachedAd &&
                 isForeground && activity.hasWindowFocus()
             ) {
                 awaitFullScreenContent { onFinished -> showInterstitial(activity, onFinished) }
+            } else if (eligible && readyAtStart) {
+                Log.d(TAG, "Share interstitial skipped: activity or ad state changed")
             }
             if (_ready.value) loadInterstitial()
         }
@@ -272,6 +288,13 @@ class AdsManager(
                         }
                     },
                     continueNavigation = continueNavigation,
+                    onSkipped = { eligible, adReady, canStillPresent ->
+                        Log.d(
+                            TAG,
+                            "Quiz completion interstitial skipped: eligible=$eligible, " +
+                                "cachedAdReady=$adReady, stillPresentable=$canStillPresent",
+                        )
+                    },
                 )
                 if (_ready.value) loadInterstitial()
             } catch (error: CancellationException) {
@@ -437,6 +460,13 @@ class AdsManager(
                 destination = currentDestination(),
             )
         ) {
+            Log.d(
+                TAG,
+                "Interstitial presentation blocked: closed=$closed, finishing=${activity.isFinishing}, " +
+                    "destroyed=${activity.isDestroyed}, foreground=$isForeground, " +
+                    "consent=${consentInformation.canRequestAds()}, showing=$interstitialShowing, " +
+                    "destination=${currentDestination()}",
+            )
             onFinished()
             return
         }
@@ -449,6 +479,7 @@ class AdsManager(
         }
         val ad = interstitial
         if (ad == null) {
+            Log.d(TAG, "Interstitial presentation skipped: cached ad is unavailable")
             loadInterstitial()
             onFinished()
         } else {

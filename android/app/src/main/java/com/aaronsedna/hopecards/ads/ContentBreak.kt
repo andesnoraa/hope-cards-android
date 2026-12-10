@@ -25,11 +25,14 @@ internal suspend fun completeContentBreak(
     canStillPresent: () -> Boolean,
     showAd: suspend () -> Unit,
     continueNavigation: () -> Unit,
+    onSkipped: (eligible: Boolean, adReady: Boolean, canStillPresent: Boolean) -> Unit = { _, _, _ -> },
 ) {
     if (!adReadyAtStart) continueNavigation()
     try {
         val eligible = recordCompletion()
-        if (adReadyAtStart && eligible && canStillPresent()) showAd()
+        val stillPresentable = adReadyAtStart && eligible && canStillPresent()
+        if (stillPresentable) showAd()
+        else onSkipped(eligible, adReadyAtStart, stillPresentable)
     } finally {
         // Do not restart a quiz (and its timer) behind the ad or after activity destruction.
         if (adReadyAtStart && currentCoroutineContext().isActive) continueNavigation()

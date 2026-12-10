@@ -231,7 +231,7 @@ class BillingManager(
             if (closed) return@queryPurchasesAsync
             if (result.responseCode == BillingClient.BillingResponseCode.OK) {
                 ownedRemoveAds = purchases.any { purchase ->
-                    BuildConfig.REMOVE_ADS_PRODUCT_ID in purchase.products &&
+                    purchase.productsList.any { it.productId == BuildConfig.REMOVE_ADS_PRODUCT_ID } &&
                         purchase.purchaseState == Purchase.PurchaseState.PURCHASED
                 }
                 processPurchases(purchases, commitEntitlement = false)
@@ -266,7 +266,7 @@ class BillingManager(
         purchases
             .filter {
                 it.purchaseState == Purchase.PurchaseState.PURCHASED &&
-                    BuildConfig.REMOVE_ADS_PRODUCT_ID in it.products
+                    it.productsList.any { product -> product.productId == BuildConfig.REMOVE_ADS_PRODUCT_ID }
             }
             .forEach { purchase ->
                 ownedRemoveAds = true
