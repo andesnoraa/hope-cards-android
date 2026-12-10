@@ -31,4 +31,6 @@ Key resolved SDKs: Google Mobile Ads 25.5.0; Unity Ads 4.21.0 and AdMob mediatio
 
 ## Play publication
 
-Pending.
+Submitted to the Production track on December 10, 2026 as submission 44. Play Console showed the release as `In review`. Managed publishing is off, so Play will publish the release automatically after approval. The 100% full rollout is configured.
+
+Play Console showed one non-blocking warning that the App Bundle contains native code but no debug symbols were uploaded. No blocking release errors were shown. The release notes shown in Console were provided for all seven configured locales; the en-US text is `Improved Daily Hope and quiz reliability.`
